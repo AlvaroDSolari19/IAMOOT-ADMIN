@@ -1,57 +1,34 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Card, Form, Table } from 'react-bootstrap';
 
-function IndividualAwards() {
+import api from '../services/api';
 
-    const speakerResults = [
-        {
-            speakerID: '12A',
-            speakerName: 'Maria Gonzalez',
-            universityName: 'Universidad de Buenos Aires',
-            speakerLanguage: 'SPA',
-            preliminaryAverage: 94.5
-        },
-        {
-            speakerID: '12B',
-            speakerName: 'Carlos Rivera',
-            universityName: 'Universidad de Buenos Aires',
-            speakerLanguage: 'SPA',
-            preliminaryAverage: 91.2
-        },
-        {
-            speakerID: '3A',
-            speakerName: 'Emily Carter',
-            universityName: 'Harvard University',
-            speakerLanguage: 'EN',
-            preliminaryAverage: 96.1
-        },
-        {
-            speakerID: '3B',
-            speakerName: 'James Miller',
-            universityName: 'Harvard University',
-            speakerLanguage: 'EN',
-            preliminaryAverage: 89.7
-        },
-        {
-            speakerID: '27A',
-            speakerName: 'Ana Souza',
-            universityName: 'Universidade de São Paulo',
-            speakerLanguage: 'POR',
-            preliminaryAverage: 95.3
-        },
-        {
-            speakerID: '27B',
-            speakerName: 'Lucas Pereira',
-            universityName: 'Universidade de São Paulo',
-            speakerLanguage: 'POR',
-            preliminaryAverage: 90.8
-        }
-    ];
+function IndividualAwards() {
 
     const navigate = useNavigate();
 
     const [selectedLanguage, setSelectedLanguage] = useState('ALL');
+
+    const [speakerResults, setSpeakerResults] = useState([]); 
+    const [isLoadingAwards, setIsLoadingAwards] = useState(true); 
+    const [awardsError, setAwardErrors] = useState(''); 
+
+    useEffect(() => {
+        const getIndividualAwards = async () => {
+            try {
+                const awardsResponse = await api.get('/api/admin/oral/individual-awards'); 
+                setSpeakerResults(awardsResponse.data.individualAwards || []); 
+            } catch (error){
+                console.error('Individual awards error: ', error); 
+                setAwardsError('Failed to load individual awards.'); 
+            } finally {
+                setIsLoadingAwards(false); 
+            }
+        }
+
+        getIndividualAwards(); 
+    }, []);
 
     const filteredSpeakerResults = speakerResults.filter((currentSpeaker) => {
         if (selectedLanguage === 'ALL'){
@@ -60,10 +37,15 @@ function IndividualAwards() {
 
         return currentSpeaker.speakerLanguage === selectedLanguage; 
     });
-
+    
     const sortedSpeakerResults = [...filteredSpeakerResults].sort((firstSpeaker, secondSpeaker) => {
-        return secondSpeaker.preliminaryAverage - firstSpeaker.preliminaryAverage; 
+        return secondSpeaker.speakerAverage - firstSpeaker.speakerAverage; 
     });
+
+    const formatScore = (scoreValue) => {
+        if (scoreValue === null || scoreValue === undefined) return 'N/A'; 
+        return Number.isInteger(scoreValue) ? scoreValue : scoreValue.toFixed(2); 
+    }
 
     return (
         <div>
@@ -102,7 +84,7 @@ function IndividualAwards() {
                                 <td>{currentSpeaker.speakerName}</td>
                                 <td>{currentSpeaker.universityName}</td>
                                 <td>{currentSpeaker.speakerLanguage}</td>
-                                <td>{currentSpeaker.preliminaryAverage}</td>
+                                <td>{formatScore(currentSpeaker.speakerAverage)}</td>
                             </tr>
                         ))}
                     </tbody>
