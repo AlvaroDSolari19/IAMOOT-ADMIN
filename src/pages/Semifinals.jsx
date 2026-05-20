@@ -99,7 +99,7 @@ function Semifinals() {
                             <p className='text-center text-danger fw-semibold'>{matchesError}</p>
                         )}
 
-                        {!isLoading && !matchesError && (
+                        {!isLoadingMatches && !matchesError && (
 
 
                             <Table striped bordered hover>
