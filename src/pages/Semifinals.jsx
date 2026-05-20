@@ -1,31 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Card, Form, Table } from 'react-bootstrap';
 
-function Semifinals() {
+import api from '../services/api';
 
-    const semifinalMatches = [
-        {
-            matchID: 'S1',
-            matchDay: 'Thursday',
-            matchTime: '10:30 AM',
-            stateTeamID: '12',
-            stateUniversity: 'Universidad de Buenos Aires',
-            victimTeamID: '3',
-            victimUniversity: 'Harvard University',
-            matchClassroom: 'Room 101'
-        },
-        {
-            matchID: 'S2',
-            matchDay: 'Thursday',
-            matchTime: '1:00 PM',
-            stateTeamID: '1',
-            stateUniversity: 'Georgetown University',
-            victimTeamID: '27',
-            victimUniversity: 'Universidade de São Paulo',
-            matchClassroom: 'Room 102'
-        }
-    ];
+function Semifinals() {
 
     const semifinalResults = [
         {
@@ -56,19 +35,39 @@ function Semifinals() {
 
     const navigate = useNavigate();
 
-    const [selectedView, setSelectedView] = useState('matches');
-    const [selectedRole, setSelectedRole] = useState('ALL'); 
+    const [semifinalMatches, setSemifinalMatches] = useState([]);
+    const [isLoadingMatches, setIsLoadingMatches] = useState(true);
+    const [matchesError, setMatchesError] = useState('');
 
-    const filteredSemifinalResults = semifinalResults.filter((currentTeam) => {
-        if (selectedRole === 'ALL'){
-            return true; 
+    const [selectedView, setSelectedView] = useState('matches');
+    const [selectedRole, setSelectedRole] = useState('ALL');
+
+    useEffect(() => {
+        const getSemifinalMatches = async () => {
+            try {
+                const semifinalMatchesResponse = await api.get('/api/admin/oral/semifinals/matches');
+                setSemifinalMatches(semifinalMatchesResponse.data.semifinalMatches || []);
+            } catch (error) {
+                console.error('Semifinal matches fetch error: ', error);
+                setMatchesError('Failed to load semifinal matches.');
+            } finally {
+                setIsLoadingMatches(false);
+            }
         }
 
-        return currentTeam.teamRole === selectedRole; 
+        getSemifinalMatches();
+    }, []);
+
+    const filteredSemifinalResults = semifinalResults.filter((currentTeam) => {
+        if (selectedRole === 'ALL') {
+            return true;
+        }
+
+        return currentTeam.teamRole === selectedRole;
     })
 
     const sortedSemifinalResults = [...filteredSemifinalResults].sort((firstTeam, secondTeam) => {
-        return secondTeam.semifinalAverage - firstTeam.semifinalAverage; 
+        return secondTeam.semifinalAverage - firstTeam.semifinalAverage;
     })
 
     return (
@@ -91,27 +90,43 @@ function Semifinals() {
 
             <div className='px-4'>
                 {selectedView === 'matches' && (
-                    <Table striped bordered hover>
-                        <thead>
-                            <th>Match ID</th>
-                            <th>State</th>
-                            <th>Victim</th>
-                            <th>Day & Time</th>
-                            <th>Classroom</th>
-                        </thead>
+                    <>
+                        {isLoadingMatches && (
+                            <p className='text-center'>Loading semifinal matches...</p>
+                        )}
 
-                        <tbody>
-                            {semifinalMatches.map((currentMatch) => (
-                                <tr key={currentMatch.matchID}>
-                                    <td>{currentMatch.matchID}</td>
-                                    <td>{currentMatch.stateUniversity} ({currentMatch.stateTeamID})</td>
-                                    <td>{currentMatch.victimUniversity} ({currentMatch.victimTeamID})</td>
-                                    <td>{currentMatch.matchDay} at {currentMatch.matchTime}</td>
-                                    <td>{currentMatch.matchClassroom}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </Table>
+                        {matchesError && (
+                            <p className='text-center text-danger fw-semibold'>{matchesError}</p>
+                        )}
+
+                        {!isLoading && !matchesError && (
+
+
+                            <Table striped bordered hover>
+                                <thead>
+                                    <tr>
+                                        <th style={{ whiteSpace: 'nowrap' }}>Match ID</th>
+                                        <th>Victim</th>
+                                        <th>State</th>
+                                        <th style={{ whiteSpace: 'nowrap' }}>Day & Time</th>
+                                        <th style={{ whiteSpace: 'nowrap' }}>Classroom</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {semifinalMatches.map((currentMatch) => (
+                                        <tr key={currentMatch.matchID}>
+                                            <td style={{ whiteSpace: 'nowrap' }}>{currentMatch.matchID}</td>
+                                            <td>{currentMatch.victimUniversity} ({currentMatch.victimTeamID})</td>
+                                            <td>{currentMatch.stateUniversity} ({currentMatch.stateTeamID})</td>
+                                            <td style={{ whiteSpace: 'nowrap' }}>{currentMatch.matchDay} at {currentMatch.matchTime}</td>
+                                            <td style={{ whiteSpace: 'nowrap' }}>{currentMatch.matchClassroom}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </Table>
+                        )}
+                    </>
                 )}
 
                 {selectedView === 'results' && (
