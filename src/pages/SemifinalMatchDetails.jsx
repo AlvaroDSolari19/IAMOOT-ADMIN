@@ -49,7 +49,7 @@ function SemifinalMatchDetails() {
                     return;
                 }
 
-                const judgesResponse = await api.get(`/api/admin/oral/judges?judgeID=${judgeSearchValue}`);
+                const judgesResponse = await api.get(`/api/admin/oral/semifinal-judges?judgeID=${judgeSearchValue}`);
                 setMatchingJudges(judgesResponse.data.matchingJudges || []);
 
             } catch (error) {
