@@ -23,7 +23,7 @@ function SemifinalMatchDetails() {
     useEffect(() => {
         const getMatchDetails = async () => {
             try {
-                const matchDetailsResponse = await api.get(`/api/admin/oral/preliminary-match/${matchID}`);
+                const matchDetailsResponse = await api.get(`/api/admin/oral/semifinal-match/${matchID}`);
                 const retrievedMatch = matchDetailsResponse.data.match;
                 setMatchDetails(retrievedMatch);
             } catch (error) {

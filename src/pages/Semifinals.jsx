@@ -64,11 +64,15 @@ function Semifinals() {
         }
 
         return currentTeam.teamRole === selectedRole;
-    })
+    });
+
+    const handleMatchClick = (matchID) => {
+        navigate(`/oral/semifinals/match/${matchID}`);
+    }
 
     const sortedSemifinalResults = [...filteredSemifinalResults].sort((firstTeam, secondTeam) => {
         return secondTeam.semifinalAverage - firstTeam.semifinalAverage;
-    })
+    });
 
     return (
         <div>
@@ -115,7 +119,7 @@ function Semifinals() {
 
                                 <tbody>
                                     {semifinalMatches.map((currentMatch) => (
-                                        <tr key={currentMatch.matchID}>
+                                        <tr key={currentMatch.matchID} style={{ cursor: 'pointer' }} onClick={() => handleMatchClick(currentMatch.matchID)}>
                                             <td style={{ whiteSpace: 'nowrap' }}>{currentMatch.matchID}</td>
                                             <td>{currentMatch.victimTeamUniversity} ({currentMatch.victimTeam})</td>
                                             <td>{currentMatch.stateTeamUniversity} ({currentMatch.stateTeam})</td>
