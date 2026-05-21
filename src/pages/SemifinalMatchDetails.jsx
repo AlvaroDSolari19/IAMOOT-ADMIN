@@ -72,7 +72,7 @@ function SemifinalMatchDetails() {
 
         try {
 
-            await api.patch(`/api/admin/oral/preliminary-match/${matchID}/judges`, {
+            await api.patch(`/api/admin/oral/semifinal-match/${matchID}/judges`, {
                 judgeID: selectedJudge.judgeID
             });
 
