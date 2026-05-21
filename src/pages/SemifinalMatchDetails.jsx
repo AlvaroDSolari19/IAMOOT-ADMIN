@@ -106,7 +106,7 @@ function SemifinalMatchDetails() {
 
         try {
 
-            await api.patch(`/api/admin/oral/preliminary-match/${matchID}/judges/remove`, {
+            await api.patch(`/api/admin/oral/semifinal-match/${matchID}/judges/remove`, {
                 judgeID: judgeToRemove.judgeID
             });
 
