@@ -117,8 +117,8 @@ function Semifinals() {
                                     {semifinalMatches.map((currentMatch) => (
                                         <tr key={currentMatch.matchID}>
                                             <td style={{ whiteSpace: 'nowrap' }}>{currentMatch.matchID}</td>
-                                            <td>{currentMatch.victimUniversity} ({currentMatch.victimTeamID})</td>
-                                            <td>{currentMatch.stateUniversity} ({currentMatch.stateTeamID})</td>
+                                            <td>{currentMatch.victimTeamUniversity} ({currentMatch.victimTeam})</td>
+                                            <td>{currentMatch.stateTeamUniversity} ({currentMatch.stateTeam})</td>
                                             <td style={{ whiteSpace: 'nowrap' }}>{currentMatch.matchDay} at {currentMatch.matchTime}</td>
                                             <td style={{ whiteSpace: 'nowrap' }}>{currentMatch.matchClassroom}</td>
                                         </tr>
