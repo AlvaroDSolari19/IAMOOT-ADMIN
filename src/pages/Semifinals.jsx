@@ -6,38 +6,15 @@ import api from '../services/api';
 
 function Semifinals() {
 
-    const semifinalResults = [
-        {
-            teamID: '12',
-            universityName: 'Universidad de Buenos Aires',
-            teamRole: 'State',
-            semifinalAverage: 91.5
-        },
-        {
-            teamID: '3',
-            universityName: 'Harvard University',
-            teamRole: 'Victim',
-            semifinalAverage: 89.25
-        },
-        {
-            teamID: '1',
-            universityName: 'Georgetown University',
-            teamRole: 'State',
-            semifinalAverage: 88.75
-        },
-        {
-            teamID: '27',
-            universityName: 'Universidade de São Paulo',
-            teamRole: 'Victim',
-            semifinalAverage: 92.1
-        }
-    ];
-
     const navigate = useNavigate();
 
     const [semifinalMatches, setSemifinalMatches] = useState([]);
     const [isLoadingMatches, setIsLoadingMatches] = useState(true);
     const [matchesError, setMatchesError] = useState('');
+
+    const [semifinalResults, setSemifinalResults] = useState([]);
+    const [isLoadingResults, setIsLoadingResults] = useState(true);
+    const [resultsError, setResultsError] = useState('');
 
     const [selectedView, setSelectedView] = useState('matches');
     const [selectedRole, setSelectedRole] = useState('ALL');
@@ -58,6 +35,22 @@ function Semifinals() {
         getSemifinalMatches();
     }, []);
 
+    useEffect(() => {
+        const getSemifinalResults = async () => {
+            try {
+                const semifinalResultsResponse = await api.get('/api/admin/oral/semifinals/results');
+                setSemifinalResults(semifinalResultsResponse.data.semifinalResults || []);
+            } catch (error) {
+                console.error('Semifinal results error: ', error);
+                setResultsError('Failed to load semifinal results.');
+            } finally {
+                setIsLoadingResults(false);
+            }
+        }
+
+        getSemifinalResults();
+    }, []);
+
     const filteredSemifinalResults = semifinalResults.filter((currentTeam) => {
         if (selectedRole === 'ALL') {
             return true;
@@ -70,9 +63,10 @@ function Semifinals() {
         navigate(`/oral/semifinals/match/${matchID}`);
     }
 
-    const sortedSemifinalResults = [...filteredSemifinalResults].sort((firstTeam, secondTeam) => {
-        return secondTeam.semifinalAverage - firstTeam.semifinalAverage;
-    });
+    const formatScore = (scoreValue) => {
+        if (scoreValue === null || scoreValue === undefined) return 'N/A';
+        return Number.isInteger(scoreValue) ? scoreValue : scoreValue.toFixed(2);
+    }
 
     return (
         <div>
@@ -146,27 +140,46 @@ function Semifinals() {
                             </Form.Group>
                         </div>
 
-                        <Table striped bordered hover>
-                            <thead>
-                                <tr>
-                                    <th>Team ID</th>
-                                    <th>University</th>
-                                    <th>Role</th>
-                                    <th>Semifinal Average</th>
-                                </tr>
-                            </thead>
+                        {isLoadingResults && (
+                            <p className='text-center'>Loading semifinal results...</p>
+                        )}
 
-                            <tbody>
-                                {sortedSemifinalResults.map((currentTeam) => (
-                                    <tr key={currentTeam.teamID}>
-                                        <td>{currentTeam.teamID}</td>
-                                        <td>{currentTeam.universityName}</td>
-                                        <td>{currentTeam.teamRole}</td>
-                                        <td>{currentTeam.semifinalAverage}</td>
+                        {resultsError && (
+                            <p className='text-center text-danger fw-semibold'>{matchesError}</p>
+                        )}
+
+                        {!isLoadingResults && !resultsError && (
+                            <Table striped bordered hover>
+                                <thead>
+                                    <tr>
+                                        <th>Team ID</th>
+                                        <th>University</th>
+                                        <th>Role</th>
+                                        <th>Speaker 1</th>
+                                        <th style={{ whiteSpace: 'nowrap' }}>Speaker 1 Avg</th>
+                                        <th>Speaker 2</th>
+                                        <th style={{ whiteSpace: 'nowrap' }}>Speaker 2 Avg</th>
+                                        <th style={{ whiteSpace: 'nowrap' }}>Team Avg</th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </Table>
+                                </thead>
+
+                                <tbody>
+                                    {filteredSemifinalResults.map((currentTeam) => (
+                                        <tr key={currentTeam.teamID}>
+                                            <td>{currentTeam.teamID}</td>
+                                            <td>{currentTeam.universityName}</td>
+                                            <td>{currentTeam.teamRole}</td>
+                                            <td>{currentTeam.speakerOneName}</td>
+                                            <td style={{ whiteSpace: 'nowrap' }}>{formatScore(currentTeam.speakerOneAverage)}</td>
+                                            <td>{currentTeam.speakerTwoName}</td>
+                                            <td style={{ whiteSpace: 'nowrap' }}>{formatScore(currentTeam.speakerTwoAverage)}</td>
+                                            <td style={{ whiteSpace: 'nowrap' }}>{formatScore(currentTeam.semifinalAverage)}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </Table>
+                        )}
+
                     </>
                 )}
             </div>
