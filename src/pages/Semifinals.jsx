@@ -120,7 +120,7 @@ function Semifinals() {
                                             <td>{currentMatch.victimTeamUniversity} ({currentMatch.victimTeam})</td>
                                             <td>{currentMatch.stateTeamUniversity} ({currentMatch.stateTeam})</td>
                                             <td style={{ whiteSpace: 'nowrap' }}>{currentMatch.matchDay} at {currentMatch.matchTime}</td>
-                                            <td style={{ whiteSpace: 'nowrap' }}>{currentMatch.matchClassroom}</td>
+                                            <td style={{ whiteSpace: 'nowrap' }}>{currentMatch.roomNumber}</td>
                                         </tr>
                                     ))}
                                 </tbody>
